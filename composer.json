@@ -36,10 +36,9 @@
         "phpseclib/phpseclib": "^3.0 || ^4.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10|^11|^12",
+        "phpunit/phpunit": "^10|^11|^12|^13",
         "phpstan/phpstan": "^2.1",
-        "laravel/pint": "~1.20.0",
-        "k2gl/phpunit-fluent-assertions": "^12",
+        "k2gl/phpunit-fluent-assertions": "^12|^13",
         "k2gl/sigstore-sign": "^1.1",
         "symfony/http-client": "^6.4|^7.0",
         "nyholm/psr7": "^1.8"
