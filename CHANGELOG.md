@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2
+
+- Read Rekor bundles that omit the default zero log index and the empty inclusion
+  path for a single-entry tree, as allowed by ProtoJSON.
+- Reject a transparency log's declared validity period when its start time is missing.
+- Run the verification conformance suite against Sigstore conformance 0.0.30.
+
 ## 1.6.1
 
 - The checkpoint's origin, tree size and root hash are now read by k2gl/signed-note's
