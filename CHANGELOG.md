@@ -4,6 +4,8 @@
 
 - Read Rekor bundles that omit the default zero log index and the empty inclusion
   path for a single-entry tree, as allowed by ProtoJSON.
+- Verify Rekor v1 signed entry timestamps with the digest for the log's signing key,
+  including SHA-384 for P-384.
 - Reject a transparency log's declared validity period when its start time is missing.
 - Run the verification conformance suite against Sigstore conformance 0.0.30.
 
