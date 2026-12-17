@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace K2gl\Sigstore;
 
+use K2gl\Sigstore\Exception\TrustRootException;
 use K2gl\Sigstore\Internal\Pem;
 use K2gl\Sigstore\Internal\TrustRootJson;
 use DateTimeImmutable;
@@ -30,15 +31,25 @@ final class TransparencyLogInstance
 
         $logId = TrustRootJson::object($data, 'logId', 'log_id');
 
-        $validFor = is_array($publicKey['validFor'] ?? $publicKey['valid_for'] ?? null)
-            ? TrustRootJson::object($publicKey, 'validFor', 'valid_for')
-            : [];
+        $start = null;
+        $end = null;
+
+        if (array_key_exists('validFor', $publicKey) || array_key_exists('valid_for', $publicKey)) {
+            $validFor = TrustRootJson::object($publicKey, 'validFor', 'valid_for');
+            $start = TrustRootJson::dateOrNull($validFor, 'start');
+
+            if ($start === null) {
+                throw new TrustRootException('Transparency log validity period requires a start time.');
+            }
+
+            $end = TrustRootJson::dateOrNull($validFor, 'end');
+        }
 
         return new self(
             logId: TrustRootJson::base64($logId, 'keyId', 'key_id'),
             publicKeyPem: Pem::fromDer($der, 'PUBLIC KEY'),
-            validForStart: TrustRootJson::dateOrNull($validFor, 'start'),
-            validForEnd: TrustRootJson::dateOrNull($validFor, 'end'),
+            validForStart: $start,
+            validForEnd: $end,
         );
     }
 

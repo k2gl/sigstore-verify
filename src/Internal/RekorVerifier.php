@@ -86,11 +86,8 @@ final class RekorVerifier
             'logIndex' => $entry->logIndex,
         ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        $valid = $entry->signedEntryTimestamp !== null && Ecdsa::verifyDer(
-            message: $canonical,
-            derSignature: $entry->signedEntryTimestamp,
-            publicKeyPem: $log->publicKeyPem,
-        );
+        $key = SignatureKey::fromPem($log->publicKeyPem);
+        $valid = $entry->signedEntryTimestamp !== null && $key->verify($canonical, $entry->signedEntryTimestamp);
 
         if (! $valid) {
             throw new VerificationFailedException('Rekor signed entry timestamp is invalid.');

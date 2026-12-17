@@ -42,13 +42,14 @@ final class TlogEntry
         $inclusionProof = null;
         $proof = $data['inclusionProof'] ?? null;
 
-        if (is_array($proof) && isset($proof['logIndex'], $proof['rootHash'], $proof['checkpoint'])) {
+        if (is_array($proof) && isset($proof['rootHash'], $proof['checkpoint'])) {
             /** @var array<string, mixed> $proof */
             $inclusionProof = InclusionProof::fromArray($proof);
         }
 
         return new self(
-            logIndex: Json::int($data, 'logIndex'),
+            // ProtoJSON can omit the first entry's zero index.
+            logIndex: Json::int($data + ['logIndex' => 0], 'logIndex'),
             logId: $logId,
             kind: Json::string($kindVersion, 'kind'),
             integratedTime: isset($data['integratedTime']) ? Json::int($data, 'integratedTime') : null,

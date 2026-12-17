@@ -25,6 +25,8 @@ final class InclusionProof
     /** @param array<string, mixed> $data */
     public static function fromArray(array $data): self
     {
+        // ProtoJSON can omit zero indexes and empty lists.
+        $data += ['logIndex' => 0, 'hashes' => []];
         $hashes = [];
 
         foreach (Json::list($data, 'hashes') as $hash) {
