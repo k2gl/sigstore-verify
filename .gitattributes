@@ -7,3 +7,5 @@ bin/conformance export-ignore
 phpunit.xml export-ignore
 phpstan.neon export-ignore
 pint.json export-ignore
+docs/ export-ignore
+Makefile export-ignore

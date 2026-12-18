@@ -2,9 +2,13 @@ name: CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2.37.2
@@ -37,6 +43,10 @@ jobs:
         run: >-
           composer update --with "k2gl/phpunit-fluent-assertions:$FLUENT_ASSERTIONS_VERSION"
           --with "phpseclib/phpseclib:$PHPSECLIB_VERSION" --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Audit dependencies
+        if: matrix.php-version == '8.5'
+        run: composer audit --locked
 
       - name: PHPUnit
         run: vendor/bin/phpunit

@@ -326,6 +326,10 @@ Everything thrown implements `K2gl\Sigstore\Exception\SigstoreException`:
 - `InvalidBundleException` — the bundle is malformed.
 - `TrustRootException` — the trusted root is malformed or unusable.
 
+## Further reading
+
+- [Verifying release artifacts in CI](docs/ci-release-gate.md)
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Independent, clean-room implementation of the Sigstore
