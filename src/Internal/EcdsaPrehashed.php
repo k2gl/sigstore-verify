@@ -104,12 +104,23 @@ final class EcdsaPrehashed implements DigestVerifier
 
         $point = $this->curve->multiplyAddPoints(
             [$this->curve->getBasePoint(), [$this->curve->convertInteger($this->qx), $this->curve->convertInteger($this->qy)]],
-            [$this->curve->convertInteger($u1), $this->curve->convertInteger($u2)],
+            [$this->fieldInteger($u1), $this->fieldInteger($u2)],
         );
 
         [, $remainder] = $this->affineX($point)->divide($order);
 
         return $remainder->equals($r);
+    }
+
+    private function fieldInteger(BigInteger $value): PrimeFieldInteger
+    {
+        $integer = $this->curve->convertInteger($value);
+
+        if (! $integer instanceof PrimeFieldInteger) {
+            throw new UnsupportedBundleException('Unexpected EC scalar representation.');
+        }
+
+        return $integer;
     }
 
     /**

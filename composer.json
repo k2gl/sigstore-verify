@@ -33,7 +33,7 @@
         "k2gl/in-toto-attestation": "^1.0",
         "k2gl/signed-note": "^1.1",
         "k2gl/tuf": "^1.0",
-        "phpseclib/phpseclib": "^3.0 || ^4.0"
+        "phpseclib/phpseclib": "^3.0.60 || ^4.0.5"
     },
     "require-dev": {
         "phpunit/phpunit": "^10|^11|^12|^13",

@@ -1,0 +1,22 @@
+<?php
+
+namespace phpseclib3\Math\PrimeField;
+
+class Integer {}
+
+namespace phpseclib3\Crypt\EC\BaseCurves;
+
+use phpseclib3\Math\PrimeField\Integer;
+
+class Prime
+{
+    /**
+     * Prime curves operate on prime-field scalars. phpseclib 3.0.60 inherits
+     * the binary-field scalar annotation from Base::multiplyAddPoints().
+     *
+     * @param array<int, array<int|string, mixed>> $points
+     * @param array<int, Integer> $scalars
+     * @return array<int, Integer>
+     */
+    public function multiplyAddPoints(array $points, array $scalars) {}
+}
