@@ -3,6 +3,8 @@ parameters:
     paths:
         - src
         - bin/conformance
+    stubFiles:
+        - tests/phpstan/Prime.stub
     ignoreErrors:
         # phpseclib 3 and 4 are both supported, and only one of them is installed
         # when this runs. Whichever it is, the branch for the other major looks
