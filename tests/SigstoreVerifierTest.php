@@ -96,6 +96,43 @@ final class SigstoreVerifierTest extends TestCase
         fact($envelope->payload)->jsonPath('predicateType', 'https://slsa.dev/provenance/v0.2');
     }
 
+    public function testVerifiesRealBundleWithPinnedSourceIdentity(): void
+    {
+        // arrange
+        $identity = IdentityPolicy::githubActions('sigstore/sigstore-js', 'release.yml')
+            ->withSource(
+                repository: 'https://github.com/sigstore/sigstore-js',
+                digest: 'dae8bd8eb433a4147b4655c00fe73e0f22bc0fb1',
+                ref: 'refs/heads/main',
+            );
+
+        // act
+        $envelope = (new SigstoreVerifier)->verify(
+            bundle: $this->bundle(),
+            trustedRoot: $this->trustedRoot(),
+            identityPolicy: $identity,
+        );
+
+        // assert
+        fact($envelope->payloadType)->is('application/vnd.in-toto+json');
+    }
+
+    public function testRejectsAValidBundleFromAnotherSourceRevision(): void
+    {
+        // arrange
+        $identity = (new IdentityPolicy(self::SAN, self::ISSUER))->withSource(
+            repository: 'https://github.com/sigstore/sigstore-js',
+            digest: str_repeat('0', 40),
+        );
+
+        // act + assert
+        fact(fn () => (new SigstoreVerifier)->verify(
+            bundle: $this->bundle(),
+            trustedRoot: $this->trustedRoot(),
+            identityPolicy: $identity,
+        ))->throws(VerificationFailedException::class, 'source digest');
+    }
+
     public function testVerifiesWithMatchingSubjectPolicy(): void
     {
         $envelope = (new SigstoreVerifier)->verify(

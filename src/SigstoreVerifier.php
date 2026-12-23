@@ -95,7 +95,7 @@ final class SigstoreVerifier
 
         $this->verifyDsseSignature($envelope, $leaf->signatureKey());
         $this->verifyDsseTransparencyLog($bundle, $trustedRoot, $envelope, $this->dsseSignature($envelope));
-        $identityPolicy->verify($leaf->subjectAlternativeNames(), $leaf->oidcIssuer());
+        $this->verifyIdentity($leaf, $identityPolicy);
         $subjectPolicy?->verify(Statement::fromEnvelope($envelope));
 
         return $envelope;
@@ -137,7 +137,7 @@ final class SigstoreVerifier
 
         $this->verifyArtifactSignature($signature, $artifact, $leaf->signatureKey());
         $this->verifyTransparencyLog($bundle, $trustedRoot, bin2hex($signature->messageDigest), $signature->signature);
-        $identityPolicy->verify($leaf->subjectAlternativeNames(), $leaf->oidcIssuer());
+        $this->verifyIdentity($leaf, $identityPolicy);
     }
 
     /**
@@ -265,7 +265,7 @@ final class SigstoreVerifier
 
         $this->verifyArtifactDigestSignature($signature, $algorithm, $hexDigest, $leaf->signatureKey());
         $this->verifyTransparencyLog($bundle, $trustedRoot, bin2hex($signature->messageDigest), $signature->signature);
-        $identityPolicy->verify($leaf->subjectAlternativeNames(), $leaf->oidcIssuer());
+        $this->verifyIdentity($leaf, $identityPolicy);
     }
 
     /**
@@ -455,6 +455,17 @@ final class SigstoreVerifier
                 $signature->hashAlgorithm,
             )),
         };
+    }
+
+    private function verifyIdentity(Certificate $leaf, IdentityPolicy $policy): void
+    {
+        $policy->verify(
+            subjectAlternativeNames: $leaf->subjectAlternativeNames(),
+            issuer: $leaf->oidcIssuer(),
+            sourceRepository: $policy->sourceRepository !== null ? $leaf->sourceRepository() : null,
+            sourceDigest: $policy->sourceDigest !== null ? $leaf->sourceDigest() : null,
+            sourceRef: $policy->sourceRef !== null ? $leaf->sourceRef() : null,
+        );
     }
 
     /** Parse the leaf certificate and verify it chains to a trusted Fulcio root at the signing time. */

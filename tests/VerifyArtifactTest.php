@@ -129,6 +129,32 @@ final class VerifyArtifactTest extends TestCase
         ))->doesNotThrow();
     }
 
+    public function testVerifiesArtifactAndDigestWithPinnedSource(): void
+    {
+        // arrange
+        $policy = $this->policy()->withSource(
+            repository: 'https://github.com/sigstore-conformance/extremely-dangerous-public-oidc-beacon',
+            digest: 'c7b3dfb335f051e1c86bda4c716fac97df62ad81',
+            ref: 'refs/heads/main',
+        );
+        $verifier = new SigstoreVerifier;
+
+        // act + assert
+        fact(fn () => $verifier->verifyArtifact(
+            bundle: $this->bundle(),
+            artifact: $this->artifact(),
+            trustedRoot: $this->trustedRoot(),
+            identityPolicy: $policy,
+        ))->doesNotThrow();
+        fact(fn () => $verifier->verifyArtifactDigest(
+            bundle: $this->bundle(),
+            algorithm: 'sha256',
+            hexDigest: hash('sha256', $this->artifact()),
+            trustedRoot: $this->trustedRoot(),
+            identityPolicy: $policy,
+        ))->doesNotThrow();
+    }
+
     public function testVerifiesFromArtifactDigest(): void
     {
         fact(fn () => (new SigstoreVerifier)->verifyArtifactDigest(

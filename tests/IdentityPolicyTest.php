@@ -25,6 +25,35 @@ final class IdentityPolicyTest extends TestCase
         fact(fn () => $policy->verify(['https://other', self::SAN], self::ISSUER))->doesNotThrow();
     }
 
+    public function testRejectsMissingSourceIdentityWhenRequired(): void
+    {
+        // arrange
+        $policy = (new IdentityPolicy(self::SAN, self::ISSUER))->withSource('https://github.com/acme/app', 'revision');
+
+        // act + assert
+        fact(fn () => $policy->verify([self::SAN], self::ISSUER))
+            ->throws(VerificationFailedException::class, 'source repository');
+    }
+
+    public function testRejectsMismatchedSourceRef(): void
+    {
+        // arrange
+        $policy = (new IdentityPolicy(self::SAN, self::ISSUER))->withSource(
+            repository: 'https://github.com/acme/app',
+            digest: 'revision',
+            ref: 'refs/tags/1.0.0',
+        );
+
+        // act + assert
+        fact(fn () => $policy->verify(
+            subjectAlternativeNames: [self::SAN],
+            issuer: self::ISSUER,
+            sourceRepository: 'https://github.com/acme/app',
+            sourceDigest: 'revision',
+            sourceRef: 'refs/heads/main',
+        ))->throws(VerificationFailedException::class, 'source ref');
+    }
+
     public function testRejectsWrongIssuer(): void
     {
         // act + assert

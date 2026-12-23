@@ -29,6 +29,12 @@ final class Certificate
     /** Fulcio "Issuer" extension (v2), holding the OIDC issuer as a DER UTF8String. */
     private const OID_FULCIO_ISSUER_V2 = '1.3.6.1.4.1.57264.1.8';
 
+    private const OID_SOURCE_REPOSITORY_URI = '1.3.6.1.4.1.57264.1.12';
+
+    private const OID_SOURCE_REPOSITORY_DIGEST = '1.3.6.1.4.1.57264.1.13';
+
+    private const OID_SOURCE_REPOSITORY_REF = '1.3.6.1.4.1.57264.1.14';
+
     /** X.509 Extended Key Usage extension, and the code-signing purpose inside it. */
     private const OID_EXT_KEY_USAGE = '2.5.29.37';
 
@@ -293,7 +299,7 @@ final class Certificate
      */
     public function oidcIssuer(): ?string
     {
-        return $this->fulcioIssuerV2() ?? $this->fulcioIssuerV1();
+        return $this->fulcioUtf8Extension(self::OID_FULCIO_ISSUER_V2) ?? $this->fulcioIssuerV1();
     }
 
     /**
@@ -320,9 +326,24 @@ final class Certificate
         return $value !== '' ? $value : null;
     }
 
-    private function fulcioIssuerV2(): ?string
+    public function sourceRepository(): ?string
     {
-        $extension = $this->findExtension(self::OID_FULCIO_ISSUER_V2);
+        return $this->fulcioUtf8Extension(self::OID_SOURCE_REPOSITORY_URI);
+    }
+
+    public function sourceDigest(): ?string
+    {
+        return $this->fulcioUtf8Extension(self::OID_SOURCE_REPOSITORY_DIGEST);
+    }
+
+    public function sourceRef(): ?string
+    {
+        return $this->fulcioUtf8Extension(self::OID_SOURCE_REPOSITORY_REF);
+    }
+
+    private function fulcioUtf8Extension(string $oid): ?string
+    {
+        $extension = $this->findExtension($oid);
 
         if ($extension === null) {
             return null;
@@ -331,13 +352,14 @@ final class Certificate
         $extnValue = $children[count($children) - 1];
 
         if ($extnValue['tag'] !== Asn1::TAG_OCTET_STRING || $extnValue['class'] !== Asn1::CLASS_UNIVERSAL) {
-            throw new VerificationFailedException('Fulcio issuer (v2) extension value is not an OCTET STRING.');
+            throw new VerificationFailedException(sprintf('Fulcio extension %s does not hold an OCTET STRING.', $oid));
         }
         $wrapped = substr($this->der, $extnValue['contentStart'], $extnValue['contentLen']);
         $inner = Asn1::read($wrapped, 0);
 
-        if ($inner['tag'] !== Asn1::TAG_UTF8_STRING || $inner['class'] !== Asn1::CLASS_UNIVERSAL) {
-            throw new VerificationFailedException('Fulcio issuer (v2) extension does not wrap a UTF8String.');
+        if ($inner['tag'] !== Asn1::TAG_UTF8_STRING || $inner['class'] !== Asn1::CLASS_UNIVERSAL
+            || $inner['constructed'] || $inner['length'] !== strlen($wrapped)) {
+            throw new VerificationFailedException(sprintf('Fulcio extension %s does not wrap a UTF8String.', $oid));
         }
         $value = substr($wrapped, $inner['contentStart'], $inner['contentLen']);
 
