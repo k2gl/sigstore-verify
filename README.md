@@ -177,6 +177,24 @@ $policy = IdentityPolicy::sanRegex(
 );
 ```
 
+For a release tied to a particular source revision, additionally check the
+Fulcio Source Repository URI, Digest and optional Ref certificate extensions:
+
+```php
+$policy = IdentityPolicy::githubActions('acme/app', 'release.yml')
+    ->withSource(
+        repository: 'https://github.com/acme/app',
+        digest: $expectedCommitSha,
+        ref: 'refs/tags/v1.2.3',
+    );
+```
+
+The source values must come from the relying party's trusted expectation.
+The verifier rejects missing or mismatched required extensions and applies
+this policy to attestations and artifact signatures, including digest-based
+verification. Source identity is independent of the signing workflow's
+identity, which can be a reusable workflow.
+
 ### Binding the artifact
 
 Pinning the identity proves *who* signed; it does not prove the attestation is

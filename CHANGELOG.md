@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0
+
+- Add `IdentityPolicy::withSource()` to bind a keyless signature to the source
+  repository URI, immutable source digest and optional ref asserted by Fulcio.
+  Enforce the policy for DSSE and message signatures, including digest-based
+  verification. Required missing or mismatched certificate extensions fail
+  verification. Existing identity policies continue to work.
+
 ## 1.6.2
 
 - Read Rekor bundles that omit the default zero log index and the empty inclusion

@@ -29,9 +29,18 @@ final class IdentityPolicy
         public readonly string $san,
         public readonly string $issuer,
         private readonly bool $sanIsRegex = false,
+        public readonly ?string $sourceRepository = null,
+        public readonly ?string $sourceDigest = null,
+        public readonly ?string $sourceRef = null,
     ) {
         if ($san === '' || $issuer === '') {
             throw new InvalidArgumentException('Identity policy requires a non-empty SAN and issuer.');
+        }
+
+        if (($sourceRepository === null) !== ($sourceDigest === null)
+            || $sourceRepository === '' || $sourceDigest === ''
+            || $sourceRef === '' || ($sourceRef !== null && $sourceRepository === null)) {
+            throw new InvalidArgumentException('Source identity requires a repository URI and digest, with an optional non-empty ref.');
         }
 
         if ($sanIsRegex && @preg_match($san, '') === false) {
@@ -120,11 +129,32 @@ final class IdentityPolicy
     }
 
     /**
+     * Bind the signer to the source repository and its immutable revision
+     * using the authenticated Fulcio certificate extensions.
+     */
+    public function withSource(string $repository, string $digest, ?string $ref = null): self
+    {
+        return new self(
+            san: $this->san,
+            issuer: $this->issuer,
+            sanIsRegex: $this->sanIsRegex,
+            sourceRepository: $repository,
+            sourceDigest: $digest,
+            sourceRef: $ref,
+        );
+    }
+
+    /**
      * @param  list<string> $subjectAlternativeNames
      * @throws VerificationFailedException
      */
-    public function verify(array $subjectAlternativeNames, ?string $issuer): void
-    {
+    public function verify(
+        array $subjectAlternativeNames,
+        ?string $issuer,
+        ?string $sourceRepository = null,
+        ?string $sourceDigest = null,
+        ?string $sourceRef = null,
+    ): void {
         if ($issuer !== $this->issuer) {
             throw new VerificationFailedException(sprintf(
                 'Certificate OIDC issuer "%s" does not match the expected "%s".',
@@ -140,6 +170,18 @@ final class IdentityPolicy
                     : 'Certificate identity does not include the expected SAN "%s".',
                 $this->san,
             ));
+        }
+
+        if ($this->sourceRepository !== null && $this->sourceRepository !== $sourceRepository) {
+            throw new VerificationFailedException('Certificate source repository does not match the expected URI.');
+        }
+
+        if ($this->sourceDigest !== null && $this->sourceDigest !== $sourceDigest) {
+            throw new VerificationFailedException('Certificate source digest does not match the expected digest.');
+        }
+
+        if ($this->sourceRef !== null && $this->sourceRef !== $sourceRef) {
+            throw new VerificationFailedException('Certificate source ref does not match the expected ref.');
         }
     }
 
