@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.1
+
+- Require [k2gl/tuf 1.3.0](https://github.com/k2gl/tuf/releases/tag/1.3.0)
+  or later for targets expiry and rollback checks across refreshes. Applications
+  that recreate their updater should persist the full trusted state.
+
+Thanks to Dickson Wu (SEAL & CertiK) for privately reporting both issues
+in the TUF client and providing reproducible examples.
+
 ## 1.7.0
 
 - Add `IdentityPolicy::withSource()` to bind a keyless signature to the source
