@@ -11,6 +11,7 @@ use K2gl\Sigstore\Tests\Support\LocalFetcher;
 use K2gl\Sigstore\Tests\Support\RepoBuilder;
 use K2gl\Sigstore\TransparencyLogInstance;
 use K2gl\Sigstore\TrustedRoot;
+use K2gl\Tuf\Exception\BadVersionException;
 use K2gl\Tuf\Exception\LengthOrHashMismatchException;
 use K2gl\Tuf\Updater;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -114,6 +115,31 @@ final class TrustedRootFromTufTest extends TestCase
 
         // act + assert
         fact(fn () => TrustedRoot::fromTuf($this->snapshotUpdater($fetcher)))->throws(LengthOrHashMismatchException::class);
+    }
+
+    public function testFromTufPreservesVersionHistoryAfterRestart(): void
+    {
+        // arrange
+        $repo = new RepoBuilder;
+        $repo->version = 2;
+        $fetcher = new LocalFetcher;
+        $target = $this->read(__DIR__ . '/fixtures/trusted-root-public-good.json');
+        $repo->installInto($fetcher, self::SIGSTORE_METADATA_URL, self::SIGSTORE_TARGETS_URL, $target);
+        $updater = new Updater($repo->rootDoc(), self::SIGSTORE_METADATA_URL, self::SIGSTORE_TARGETS_URL, $fetcher);
+        TrustedRoot::fromTuf($updater);
+
+        // act
+        $restored = Updater::fromTrustedState(
+            $updater->getTrustedStateBytes(),
+            self::SIGSTORE_METADATA_URL,
+            self::SIGSTORE_TARGETS_URL,
+            $fetcher,
+        );
+        $repo->version = 1;
+        $repo->installInto($fetcher, self::SIGSTORE_METADATA_URL, self::SIGSTORE_TARGETS_URL, $target);
+
+        // assert
+        fact(static fn () => TrustedRoot::fromTuf($restored))->throws(BadVersionException::class);
     }
 
     public function testFromTufResolvesSyntheticRepository(): void

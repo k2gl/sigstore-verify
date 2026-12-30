@@ -98,9 +98,15 @@ hashes before it is parsed, so the repository keeps the root current under its o
 rules. The verifier core stays offline — the network is reached only through the updater's
 fetcher.
 
-**For the public-good instance**, `TrustedRoot::fromSigstorePublicGood()` is the convenience
-over `fromTuf()`: it points an updater at `tuf-repo-cdn.sigstore.dev`, using a bundled
-`root.json` as the trust-on-first-use anchor that TUF rotates forward.
+For rollback protection across restarts, persist the updater's
+`getTrustedStateBytes()` in protected storage after `fromTuf()` succeeds.
+Restore the state with `Updater::fromTrustedState()` before the next call.
+[Saving trusted metadata](https://github.com/k2gl/tuf/blob/1.3.0/README.md#preserving-rollback-protection-across-restarts)
+covers storage and migration from a root-only file.
+
+**For the public-good instance**, `TrustedRoot::fromSigstorePublicGood()` starts each
+call from the bundled `root.json` and tracks root rotations during that update.
+Use `fromTuf()` with a restored updater to retain version history across calls.
 
 ```php
 use K2gl\Sigstore\TrustedRoot;
